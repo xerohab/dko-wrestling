@@ -1,0 +1,20 @@
+{
+  "name":"Poll",
+  "type":"object",
+  "properties":{
+    "question":{"type":"string"},
+    "description":{"type":"string"},
+    "options":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"label":{"type":"string"}},"required":["id","label"]}},
+    "status":{"type":"string","enum":["draft","open","closed","archived"],"default":"draft"},
+    "closes_at":{"type":"string"},
+    "published_at":{"type":"string"},
+    "closed_at":{"type":"string"}
+  },
+  "required":["question","options","status"],
+  "rls":{
+    "read":{"user_condition":{"role":"service_only"}},
+    "create":{"user_condition":{"role":"service_only"}},
+    "update":{"user_condition":{"role":"service_only"}},
+    "delete":{"user_condition":{"role":"service_only"}}
+  }
+}

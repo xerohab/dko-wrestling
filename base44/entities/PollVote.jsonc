@@ -1,0 +1,17 @@
+{
+  "name":"PollVote",
+  "type":"object",
+  "properties":{
+    "poll_id":{"type":"string"},
+    "user_id":{"type":"string"},
+    "option_id":{"type":"string"},
+    "cast_at":{"type":"string"}
+  },
+  "required":["poll_id","user_id","option_id","cast_at"],
+  "rls":{
+    "read":{"user_condition":{"role":"service_only"}},
+    "create":{"user_condition":{"role":"service_only"}},
+    "update":{"user_condition":{"role":"service_only"}},
+    "delete":{"user_condition":{"role":"service_only"}}
+  }
+}
