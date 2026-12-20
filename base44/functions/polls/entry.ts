@@ -58,9 +58,10 @@ export default async function(req:Request){
  const base=createClientFromRequest(req),user=await base.auth.me().catch(()=>null),db=base.asServiceRole.entities;
  const admin=b.action.startsWith('admin');
  if(admin&&!staff(user))return json({error:'Editor or admin access required'},403);
+ if(b.action==='adminDelete'&&user?.role!=='admin')return json({error:'Only admins can delete polls'},403);
  if(b.action==='list'||b.action==='adminList'){
   const offset=b.offset??0;if(!Number.isSafeInteger(offset)||offset<0||offset>50000)return json({error:'Invalid page'},400);
-  const q=admin?{}:{status:{$in:['open','closed']}};
+  const q=admin?{status:{$in:['draft','open','closed','archived']}}:{status:{$in:['open','closed']}};
   const page=items(await db.Poll.filter(q,admin?'-created_date':'-published_at',21,offset));
   return json({polls:page.slice(0,20).map(p=>({...publicPoll(p),...(admin?{stored_status:p.status}:{})})),has_more:page.length>20});
  }
@@ -74,7 +75,7 @@ export default async function(req:Request){
   const p=await db.Poll.create({...fields,status:'draft'});return json({poll:publicPoll(p)},201);
  }
  const p=await findPoll(db,b.poll_id);
- if(!p||(!admin&&!['open','closed'].includes(p.status)))return json({error:'Poll not found'},404);
+ if(!p||p.status==='deleted'||(!admin&&!['open','closed'].includes(p.status)))return json({error:'Poll not found'},404);
  if(b.action==='detail'||b.action==='adminDetail')return json(await detail(db,p,user,admin));
  if(b.action==='vote'){
   if(!user?.id||user.is_banned)return json({error:'Sign in to vote'},401);
@@ -86,7 +87,9 @@ export default async function(req:Request){
    if(!current||effective(current)!=='open')return json({error:'Voting has closed'},409);
    await db.PollVote.create({poll_id:p.id,user_id:user.id,option_id:b.option_id,cast_at:new Date().toISOString()});
   }
-  return json(await detail(db,await findPoll(db,p.id)||p,user));
+  const latest=await findPoll(db,p.id);
+  if(!latest||!['open','closed'].includes(latest.status))return json({error:'Poll not found'},404);
+  return json(await detail(db,latest,user));
  }
  if(b.action==='adminEdit'){
   if(p.status!=='draft')return json({error:'Only drafts can be edited. Create a new poll to change published answers.'},409);
@@ -100,6 +103,13 @@ export default async function(req:Request){
  if(b.action==='adminClose'){
   if(p.status!=='open')return json({error:'Only published polls can be closed.'},409);
   await db.Poll.update(p.id,{status:'closed',closed_at:new Date().toISOString()});return json({ok:true});
+ }
+ if(b.action==='adminDelete'){
+  // Reversible removal: preserve ballots and audit information privately, but
+  // stop voting and remove the poll from both public and editorial lists.
+  const stamp=new Date().toISOString();
+  await db.Poll.update(p.id,{status:'deleted',deleted_at:stamp,deleted_by:user.id,...(p.status==='open'?{closed_at:stamp}:{})});
+  return json({ok:true});
  }
  if(b.action==='adminArchive'){
   if(effective(p)==='open')return json({error:'Close the poll before archiving.'},409);

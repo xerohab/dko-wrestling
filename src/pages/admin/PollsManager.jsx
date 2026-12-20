@@ -3,6 +3,7 @@ import {useOutletContext,Link} from "react-router-dom";
 import {Plus,BarChart3,Trash2,Loader2,ExternalLink} from "lucide-react";
 import {pollApi} from "@/components/polls/pollApi";
 import {PollResults} from "@/components/polls/PollCard";
+import PollShare from "@/components/polls/PollShare";
 const blank=()=>({question:"",description:"",options:["",""],closes_at:""});
 const field="w-full bg-secondary border border-border rounded px-3 py-2 text-sm focus:outline-none focus:border-primary";
 const secondary="px-3 py-2 rounded border border-border hover:border-primary text-sm disabled:opacity-50";
@@ -19,10 +20,10 @@ export default function PollsManager(){
   setForm(null);setEditing(null);setNotice("Draft saved.");await load();
  }catch(e){setError(e.message);}finally{setBusy(false);}};
  const act=async(action,p)=>{
-  const words={adminPublish:"Publish this poll? The question and answers will become locked.",adminClose:"Close voting permanently and publish the final results?",adminArchive:"Archive this poll and remove it from the public page?"};
+  const words={adminPublish:"Publish this poll? The question and answers will become locked.",adminClose:"Close voting permanently and publish the final results?",adminArchive:"Archive this poll and remove it from the public page?",adminDelete:"Delete this poll? It will disappear from the site and admin list, and voting will stop. The underlying data is retained for recovery."};
   if(busy||!window.confirm(words[action]))return;
   setBusy(true);setError("");setNotice("");
-  try{await pollApi(action,{poll_id:p.id});setNotice({adminPublish:"Poll published.",adminClose:"Poll closed.",adminArchive:"Poll archived."}[action]);setResult(null);await load();}
+  try{await pollApi(action,{poll_id:p.id});setNotice({adminPublish:"Poll published.",adminClose:"Poll closed.",adminArchive:"Poll archived.",adminDelete:"Poll deleted."}[action]);setResult(null);await load();}
   catch(e){setError(e.message);}finally{setBusy(false);}
  };
  const view=async p=>{setBusy(true);setError("");try{setResult(await pollApi("adminDetail",{poll_id:p.id}));}catch(e){setError(e.message);}finally{setBusy(false);}};
@@ -43,8 +44,10 @@ export default function PollsManager(){
   {loading&&!rows.length?<div className="py-12 flex justify-center"><Loader2 className="w-7 h-7 animate-spin text-primary"/></div>:!rows.length?<div className="p-10 text-center bg-card border border-border rounded-lg"><BarChart3 className="w-9 h-9 text-muted-foreground mx-auto mb-2"/><p className="text-muted-foreground">No polls yet. Create your first draft.</p></div>:<div className="space-y-3">{rows.map(p=><article key={p.id} className="p-4 bg-card rounded-lg border border-border flex flex-col md:flex-row md:items-center justify-between gap-3"><div className="min-w-0"><span className={"text-xs uppercase font-oswald tracking-wide "+(p.status==="open"?"text-emerald-400":"text-muted-foreground")}>{p.status}</span><h3 className="font-oswald font-semibold text-lg break-words">{p.question}</h3><p className="text-xs text-muted-foreground">{p.options.length} answers{p.closes_at?" · closes "+new Date(p.closes_at).toLocaleString():""}</p></div><div className="flex flex-wrap gap-2 shrink-0">
    {p.status==="draft"&&<><button className={secondary} disabled={busy} onClick={()=>openForm(p)}>Edit</button><button className={primary} disabled={busy} onClick={()=>act("adminPublish",p)}>Publish</button></>}
    {p.stored_status==="open"&&<button className={secondary} disabled={busy} onClick={()=>act("adminClose",p)}>Close voting</button>}
+   {["open","closed"].includes(p.status)&&<><Link className={secondary} to={"/polls/"+encodeURIComponent(p.id)}>Open poll</Link><PollShare pollId={p.id}/></>}
    {p.status!=="draft"&&<button className={secondary} disabled={busy} onClick={()=>view(p)}>Results</button>}
    {p.status!=="open"&&p.status!=="archived"&&<button className={secondary} disabled={busy} onClick={()=>act("adminArchive",p)}>Archive</button>}
+   {user?.role==="admin"&&<button className={secondary+" text-red-400 hover:border-red-500"} disabled={busy} onClick={()=>act("adminDelete",p)}><span className="flex items-center gap-1"><Trash2 className="w-4 h-4"/> Delete</span></button>}
   </div></article>)}</div>}
   {more&&<button className={secondary} disabled={loading} onClick={()=>load(rows.length)}>Load more</button>}
  </div>;

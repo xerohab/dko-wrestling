@@ -17,6 +17,7 @@ import TermsOfService from './pages/TermsOfService';
 // Public pages
 import Home from './pages/Home.jsx';
 import Polls from './pages/Polls';
+import PollPage from './pages/PollPage';
 import PollsManager from './pages/admin/PollsManager';
 import CategoryPage from './pages/CategoryPage';
 import ArticlePage from './pages/ArticlePage';
@@ -63,6 +64,7 @@ function App() {
             <Route path="/article/:slug" element={<ArticlePage />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/polls" element={<Polls />} />
+            <Route path="/polls/:id" element={<PollPage />} />
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/join/:code" element={<JoinLink />} />
 

@@ -2,6 +2,7 @@ import {useEffect,useState} from "react";
 import {Link,useLocation} from "react-router-dom";
 import {useAuth} from "@/lib/AuthContext";
 import {pollApi} from "./pollApi";
+import PollShare from "./PollShare";
 import {CheckCircle2, Loader2, LockKeyhole, BarChart3} from "lucide-react";
 
 export function PollResults({poll,results,myVote}){
@@ -40,6 +41,7 @@ export default function PollCard({initial,autoLoad=false}){
    <h2 className="font-oswald text-2xl font-bold leading-tight break-words">{poll.question}</h2>
    {poll.description&&<p className="text-sm text-muted-foreground whitespace-pre-wrap break-words">{poll.description}</p>}
    {poll.status==="open"&&poll.closes_at&&<p className="text-xs text-muted-foreground">Closes {new Date(poll.closes_at).toLocaleString()}</p>}
+   <div className="flex flex-wrap items-center gap-2"><Link className="text-sm text-muted-foreground hover:text-primary underline" to={"/polls/"+encodeURIComponent(poll.id)}>Poll page</Link><PollShare pollId={poll.id}/></div>
    {!expanded?<button onClick={()=>setExpanded(true)} className="w-full bg-primary hover:bg-red-700 text-white rounded py-3 font-oswald font-medium uppercase tracking-wide">{poll.status==="open"?"View poll":"View results"}</button>:<>
     {busy&&!details&&<div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="animate-spin w-4 h-4"/> Loading poll…</div>}
     {error&&<p role="alert" className="text-sm text-red-400">{error} <button type="button" onClick={reload} className="underline" disabled={busy}>Retry</button></p>}
