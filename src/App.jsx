@@ -16,6 +16,8 @@ import TermsOfService from './pages/TermsOfService';
 
 // Public pages
 import Home from './pages/Home.jsx';
+import Polls from './pages/Polls';
+import PollsManager from './pages/admin/PollsManager';
 import CategoryPage from './pages/CategoryPage';
 import ArticlePage from './pages/ArticlePage';
 import SearchPage from './pages/SearchPage';
@@ -60,6 +62,7 @@ function App() {
             <Route path="/category/:slug" element={<CategoryPage />} />
             <Route path="/article/:slug" element={<ArticlePage />} />
             <Route path="/search" element={<SearchPage />} />
+            <Route path="/polls" element={<Polls />} />
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/join/:code" element={<JoinLink />} />
 
@@ -80,6 +83,7 @@ function App() {
                 <Route path="settings" element={<SiteSettings />} />
                 <Route path="profile" element={<UserProfile />} />
                 <Route path="comments" element={<CommentsManager />} />
+                <Route path="polls" element={<PollsManager />} />
                 <Route path="communications" element={<Communications />} />
                 <Route path="subscriptions" element={<SubscriptionsManager />} />
                 <Route path="analytics" element={<ArticleAnalytics />} />

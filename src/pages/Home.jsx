@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import PublicNav from "@/components/layout/PublicNav";
+import FeaturedPoll from "@/components/polls/FeaturedPoll";
 import ArticleCard from "@/components/articles/ArticleCard";
 import { Search, Loader2 } from "lucide-react";
 
@@ -134,6 +135,7 @@ export default function Home() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
+        {!search&&!selectedCategory&&page===1&&<FeaturedPoll/>}
         {loading && articles.length === 0 ? (
           <div className="flex justify-center py-24">
             <Loader2 className="w-10 h-10 text-primary animate-spin" />

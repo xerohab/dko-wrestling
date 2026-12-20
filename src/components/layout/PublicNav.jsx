@@ -260,6 +260,7 @@ export default function PublicNav() {
             >
               HOME
             </Link>
+            <Link to="/polls" className={`px-3 py-2 font-oswald font-medium text-sm tracking-wider uppercase transition-colors hover:text-primary ${location.pathname === "/polls" ? "text-primary" : "text-foreground"}`}>Polls</Link>
             {topLevel.map(cat => (
               <NavDropdown
                 key={cat.id}
@@ -318,6 +319,7 @@ export default function PublicNav() {
         {mobileOpen && (
           <nav className="md:hidden border-t border-border py-3 flex flex-col">
             <Link to="/" className="px-4 py-2 font-oswald font-medium text-sm tracking-wider uppercase text-foreground hover:text-primary" onClick={() => setMobileOpen(false)}>HOME</Link>
+            <Link to="/polls" className="px-4 py-2 font-oswald font-medium text-sm tracking-wider uppercase text-foreground hover:text-primary" onClick={()=>setMobileOpen(false)}>Polls</Link>
             {renderMobileTree(topLevel)}
             <Link to="/pricing" className="px-4 py-2 font-oswald font-medium text-sm tracking-wider uppercase text-accent" onClick={() => setMobileOpen(false)}>MEMBERSHIP</Link>
             {currentUser ? (
